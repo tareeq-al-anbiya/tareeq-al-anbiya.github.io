@@ -33,26 +33,38 @@ const EAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="e" fill="cur
 const ayatOf=r=>{const[c,a,b]=span(r);return Array.from({length:b-a+1},(_,i)=>c+':'+(a+i))};
 const earName=r=>`Qur'an ${r.slice(1).replace('-',' to ')}`;
 const ear=(r,t='',x='')=>`<button class="ear ${t?'b':''}" data-play="${r}" data-from="${x}" data-t="${t}" aria-label="${t||'Listen to '+earName(r)}">${EAR}${t?`<span>${t}</span>`:''}</button>`;
-const rec={a:null,ref:'',from:'',on:0,id:0,k:'',files:{},url:''};
+const rec={a:null,ref:'',from:'',on:0,id:0,k:'',files:{},got:{},url:''};
 const u32=n=>String.fromCharCode(n&255,n>>8&255,n>>16&255,n>>>24),SILENT='data:audio/wav;base64,'+btoa('RIFF'+u32(436)+'WAVEfmt '+u32(16)+'\x01\0\x01\0'+u32(8000)+u32(8000)+'\x01\0\x08\0data'+u32(400)+'\x80'.repeat(400));
-const recFile=i=>rec.files[i]=rec.files[i]||fetch(`audio/${AUDIO.files[i]}.mp3`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).catch(e=>{delete rec.files[i];throw e});
+/* When every ayah has its own file (AUDIO.one), the sound starts while the file is still coming, and the ayat on the open page are fetched quietly before anyone taps */
+const recUrl=i=>`${AUDIO.dir||'audio'}/${AUDIO.files[i]}.mp3`;
+const recFile=(i,signal)=>rec.files[i]=rec.files[i]||fetch(recUrl(i),{signal}).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>rec.got[i]=b).catch(e=>{delete rec.files[i];throw e});
+let warm=[],warming=null;
+function warmNext(){if(warming||!warm.length||(rec.ref&&!rec.on))return;const i=warm.shift();if(rec.got[i])return warmNext();const c=warming=new AbortController();recFile(i,c.signal).catch(()=>{}).then(()=>{if(warming==c)warming=null;warmNext()})}
+function recWarm(){if(!AUDIO.one||navigator.connection?.saveData)return;const L=[],D=$('def'),add=x=>{if(x[0]=='q')ayatOf(x).forEach(k=>{const f=AUDIO.at[k]?.[0];if(f!=null&&!rec.got[f]&&!L.includes(f))L.push(f)})};
+ if(card?.L&&!D.hidden)[...card.L.slice(card.n),...card.L.slice(0,card.n)].forEach(add);
+ if(V=='stage')document.querySelectorAll('#panel [data-play],#panel [data-read]').forEach(b=>{const r=b.dataset.play||b.dataset.read;(r[0]=='@'?stepAyat(...r.slice(1).split(':')):r.split(' ')).forEach(add)});
+ warm=L;warmNext()}
 const recBusy=()=>!!rec.ref;
 function recShow(){document.querySelectorAll('[data-play]').forEach(b=>{const on=b.dataset.play==rec.ref&&b.dataset.from==rec.from;b.classList.toggle('on',on&&rec.on);b.classList.toggle('wait',on&&!rec.on);const n=b.querySelector('span'),t=b.dataset.t;if(n)n.textContent=on?rec.on?'Stop':'Loading':t;b.setAttribute('aria-label',on?'Stop':t||'Listen to '+earName(b.dataset.play))});
  document.querySelectorAll('[data-aya]').forEach(d=>d.classList.toggle('now',!!rec.on&&d.dataset.aya==rec.k))}
-function recStop(){rec.id++;rec.ref=rec.k=rec.from='';rec.on=0;rec.a?.pause();if(rec.url){URL.revokeObjectURL(rec.url);rec.url=''}document.querySelectorAll('.mine.now').forEach(e=>e.classList.remove('now'));recShow()}
+function recStop(){rec.id++;rec.ref=rec.k=rec.from='';rec.on=0;rec.a?.pause();if(rec.url){URL.revokeObjectURL(rec.url);rec.url=''}setTimeout(warmNext,400);document.querySelectorAll('.mine.now').forEach(e=>e.classList.remove('now'));recShow()}
 function recPlay(ref,from=''){if(rec.ref==ref&&rec.from==from)return recStop();recStop();const id=rec.id,L=ayatOf(ref),a=rec.a=rec.a||new Audio();rec.ref=ref;rec.from=from;recShow();
- a.onended=a.onerror=a.ontimeupdate=null;a.src=SILENT;a.play().catch(()=>{});
+ a.onended=a.onerror=a.ontimeupdate=null;if(!AUDIO.one){a.src=SILENT;a.play().catch(()=>{})}
  const bad=()=>{if(id!=rec.id)return;recStop();note('The recitation did not load. Check your connection and try again.')};
  const go=n=>{if(id!=rec.id)return;if(n>=L.length)return recStop();const[f,o,z]=AUDIO.at[L[n]]||[];if(f==null)return bad();rec.on=0;recShow();
-  recFile(f).then(B=>{if(id!=rec.id)return;if(rec.url)URL.revokeObjectURL(rec.url);a.src=rec.url=URL.createObjectURL(new Blob([B.slice(o,o+z)],{type:'audio/mpeg'}));rec.k=L[n];
+  const start=(src,fail)=>{if(id!=rec.id)return;if(rec.url)URL.revokeObjectURL(rec.url);rec.url=src.startsWith('blob:')?src:'';a.onerror=fail;a.src=src;rec.k=L[n];
    const M=AUDIO.mine[from.split('/')[0]];a.ontimeupdate=()=>{const t=a.currentTime*1000;document.querySelectorAll('.mine').forEach(e=>e.classList.toggle('now',!!M&&t>=M[1]-150&&t<=M[2]+150))};
-   a.onended=()=>go(n+1);a.onerror=bad;if(M&&from.endsWith('/near'))a.addEventListener('loadedmetadata',()=>{if(id==rec.id)a.currentTime=M[0]/1000},{once:true});
-   return a.play().then(()=>{if(id!=rec.id)return;rec.on=1;recShow();if(n)document.querySelector('.seg.now')?.scrollIntoView({block:'start',behavior:save.set.calm?'auto':'smooth'});if(n+1<L.length)recFile(AUDIO.at[L[n+1]][0]).catch(()=>{})})}).catch(bad)};go(0)}
+   a.onended=()=>go(n+1);if(M&&from.endsWith('/near'))a.addEventListener('loadedmetadata',()=>{if(id==rec.id)a.currentTime=M[0]/1000},{once:true});
+   a.play().then(()=>{if(id!=rec.id)return;rec.on=1;recShow();if(n)document.querySelector('.seg.now')?.scrollIntoView({block:'start',behavior:save.set.calm?'auto':'smooth'});if(n+1<L.length){const x=AUDIO.at[L[n+1]]?.[0];if(!AUDIO.one)recFile(x).catch(()=>{});else if(!rec.got[x])warm=[x,...warm.filter(y=>y!=x)]}warmNext()}).catch(fail)};
+  const blob=B=>start(URL.createObjectURL(new Blob([B.slice(o,o+z)],{type:'audio/mpeg'})),bad),whole=()=>recFile(f).then(blob).catch(bad);
+  if(rec.got[f])return blob(rec.got[f]);if(!AUDIO.one||from.endsWith('/near'))return whole();
+  warming?.abort();warming=null;delete rec.files[f];let fell=0;start(recUrl(f),()=>{if(id!=rec.id||fell)return;fell=1;whole()})};go(0)}
 let noteT;const note=t=>{let e=$('note');if(!e){e=document.createElement('p');e.id='note';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>e.hidden=true,6000)};
 const isQ=x=>x.r[0]=='q',nums=L=>L.map(x=>x.r.slice(1).replace('-','–')).join(', ');
 const refHTML=r=>{const L=refs(r),Q=L.filter(isQ),H=L.filter(x=>!isQ(x)),b=(M,t)=>M.length?`<button class="rfb" data-read="${M.map(x=>x.r).join(' ')}">${t}</button>`:'';return L.length?`<div class="rf">${b(Q,"Qur'an "+nums(Q))}${b(H,H.map(x=>x.t).join(', '))}</div>`:''};
 /* The ayat are fetched once, straight after the page opens, so that cards appear at once */
-let AYA=null;const ayaReady=fetch('verses.json?v=3').then(r=>r.json()).then(j=>AYA=j).catch(()=>AYA={});
+document.fonts?.load?.('20px "Amiri Quran"','\u0628').catch(()=>{});
+let AYA=window.VERSES||null;const ayaReady=AYA?Promise.resolve(AYA):fetch('verses.json').then(r=>r.json()).then(j=>AYA=j).catch(()=>AYA={});
 const span=r=>{const m=r.match(/^q(\d+):(\d+)(?:-(\d+))?$/);return m&&[+m[1],+m[2],+(m[3]||m[2])]};
 const surah=r=>'Surah '+SURAHS[span(r)[0]-1];
 
@@ -108,8 +120,8 @@ const HON={her:'رَضِيَ اللهُ عَنْهَا',both:'رَضِيَ ال�
 const HONS={"A'ishah":'her','Ibn Abbas':'both','Ibn Umar':'both','Abdullah ibn Amr':'both','Jabir ibn Abdullah':'both','Anas ibn Malik, from Abu Dharr':'both',"Abu Sa'id al-Khudri and Abu Hurayrah":'both','Urwah ibn az-Zubayr':'after'};
 const readBody=x=>{if(x[0]!='q'){const h=HADITH[x];return h?`<section class="rq"><div class="rh"><h3>The hadith says</h3></div><p class="nar">Told by <b>${h[0]}</b> <span class="hon" lang="ar" dir="rtl">${HON[HONS[h[0]]||'him']}</span>${x[0]=='t'?'<br><small>Graded sahih by Ahmad Shakir and al-Albani</small>':''}</p>${h[1].map(([a,m])=>`<p class="q had" lang="ar">${a}</p><p class="mn">${m}</p>`).join('')}${h[2]?`<p class="src">Translation from <a href="https://sunnah.com/${x[0]=='b'?'bukhari':'muslim'}:${x.slice(1)}" target="_blank" rel="noopener">Sunnah.com</a></p>`:''}</section>`:'<p>This hadith could not be opened.</p>'}
  const k=x.slice(1),v=AYA?.[k],N=NOTE[k],T=N?N.map(n=>[n[1],n[2]]):tafOf(k);let en=v?.[1];if(en&&N)N.forEach(n=>en=en.replace(n[0],`<b>${n[0]}</b>`));const F=v?.[2],fn=F?.length?F:0;if(fn)en=en.replace(/\[(\d+)\]/g,'<sup>$1</sup>');
- return `<section class="rq"><div class="rh"><h3>The Qur'an says</h3>${ear(x,'Listen','rd')}</div>${v?`<p class="q" lang="ar">${v[0]}</p><p class="mn">${en}</p>${F?`<p class="src">Saheeh International</p>`:''}${fn?`<details class="fnn"><summary>Translators' notes</summary>${fn.map((t,i)=>`<p><sup>${i+1}</sup> ${t}</p>`).join('')}</details>`:''}`:`<p>${AYA?'This ayah could not be loaded. Check your connection.':'Opening…'}</p>`}</section>${T.length?`<details class="rt" ${card?.taf?'open':''}><summary><b>${N?'What does this mean?':"A note from Tafsir as-Sa'di"}</b></summary>${N?N.map(n=>`<div class="nt"><p><b>“${n[0]}”</b></p><p>${n[1]}</p></div>`).join('')+'<p class="src">From Tafsir as-Sa\'di</p>':T.map(t=>`<p>${t[0]}</p>`).join('')}<details><summary>As-Sa'di's words in Arabic</summary>${T.map(t=>`<p class="q had" lang="ar">${t[1]}</p>`).join('')}</details></details>`:''}`};
-function drawCard(){queueMicrotask(recShow);const c=card,D=$('def');D.className=c.k=='w'?'wb':'rd';root.classList.toggle('lock',c.k!='w');
+ return `<section class="rq"><div class="rh"><h3>The Qur'an says</h3>${ear(x,'Listen','rd')}</div>${v?`<p class="q" lang="ar">${v[0]}</p><p class="mn">${en}</p>${/[\w,]$/.test((v[1]||'').replace(/\[\d+\]$/,''))?'<p class="src">This sentence carries on in the next ayah.</p>':''}${F?`<p class="src">Saheeh International</p>`:''}${fn?`<details class="fnn"><summary>Translators' notes</summary>${fn.map((t,i)=>`<p><sup>${i+1}</sup> ${t}</p>`).join('')}</details>`:''}`:`<p>${AYA?'This ayah could not be loaded. Check your connection.':'Opening…'}</p>`}</section>${T.length?`<details class="rt" ${card?.taf?'open':''}><summary><b>${N?'What does this mean?':"A note from Tafsir as-Sa'di"}</b></summary>${N?N.map(n=>`<div class="nt"><p><b>“${n[0]}”</b></p><p>${n[1]}</p></div>`).join('')+'<p class="src">From Tafsir as-Sa\'di</p>':T.map(t=>`<p>${t[0]}</p>`).join('')}<details><summary>As-Sa'di's words in Arabic</summary>${T.map(t=>`<p class="q had" lang="ar">${t[1]}</p>`).join('')}</details></details>`:''}`};
+function drawCard(){queueMicrotask(()=>{recShow();recWarm()});const c=card,D=$('def');D.className=c.k=='w'?'wb':'rd';root.classList.toggle('lock',c.k!='w');
  if(c.k=='w')D.innerHTML=`<p id="def-t" tabindex="-1"><b>${headword(c.i,c.m)}:</b> ${meaning(c.i)}</p><button class="b" id="def-x">Close</button>`;
  else{const x=c.L[c.n],n=c.L.length,last=c.n==n-1;D.innerHTML=`<div class="rtop"><h2 id="def-t" tabindex="-1">${readTitle(x)}</h2><button class="b" id="def-x">Close</button></div><div class="rbody">${readBody(x)}</div><div class="rfoot">${n>1?`<button class="b" data-a="turn:-1" ${c.n?'':'disabled'}>Back</button><span>${c.n+1} of ${n}</span>`:'<span></span>'}${last?'<button class="b go" data-a="shut:">Done</button>':'<button class="b go" data-a="turn:1">Next</button>'}</div>`;if(!AYA)ayaReady.then(()=>card===c&&drawCard())}
  D.hidden=false;$('def-t').focus({preventScroll:true})}
@@ -377,7 +389,7 @@ function trialHTML(){
 let shown='';
 function setScene(){const t=S.v=='trial'?TRIALS[S.t]:STOPS[S.i],k=S.v=='stop'&&S.st=='read'&&!S.all?WALK[t.id][S.wi||0].p:'';if(S.v=='trial'||(k&&shown==t.id+k+S.wi))return;if(!k&&shown==t.id)return;shown=k?t.id+k+S.wi:t.id;$('scene').innerHTML=k?`<div class="go">${pic.svg(k)}</div>`:scene(t.id,t.cap);}
 function draw(focus,top){
- if(!S||V!='stage')return;keep();closeWord();if(top)recStop();setScene();queueMicrotask(recShow);if(S.v=='stop'&&S.st=='ayah'&&!navigator.connection?.saveData)ayatOf(AYAT[STOPS[S.i].id].r).forEach(k=>recFile(AUDIO.at[k][0]).catch(()=>{}));$('panel').innerHTML=S.v=='stop'?stopHTML():trialHTML();if(S.v=='stop'&&(S.peek||['read','ayah','seal'].includes(S.st))&&!(S.st=='read'&&!S.all&&['ask','ok'].includes(S.gs))){const id=STOPS[S.i].id;gloss($('panel'),S.peek||S.st=='read'&&S.all?[]:met(id,S.st=='read'?S.wi||0:99))}
+ if(!S||V!='stage')return;keep();closeWord();if(top)recStop();setScene();queueMicrotask(()=>{recShow();recWarm()});if(!AUDIO.one&&S.v=='stop'&&S.st=='ayah'&&!navigator.connection?.saveData)ayatOf(AYAT[STOPS[S.i].id].r).forEach(k=>recFile(AUDIO.at[k][0]).catch(()=>{}));$('panel').innerHTML=S.v=='stop'?stopHTML():trialHTML();if(S.v=='stop'&&(S.peek||['read','ayah','seal'].includes(S.st))&&!(S.st=='read'&&!S.all&&['ask','ok'].includes(S.gs))){const id=STOPS[S.i].id;gloss($('panel'),S.peek||S.st=='read'&&S.all?[]:met(id,S.st=='read'?S.wi||0:99))}
  if(S.v=='trial'){const[p,d]=gauge(),s=$('ts');s.style.setProperty('--p',p);s.style.setProperty('--d',d);s.querySelectorAll('.bk').forEach((b,i)=>b.style.opacity=i<S.n?1:.1)}
  if(S.msg)say(S.msg);
  if(focus){let f=$(focus);if(!f||f.disabled)f=$('q');f.focus({preventScroll:!!top});if(!top&&focus=='next')$('next').scrollIntoView({block:'nearest'})}
