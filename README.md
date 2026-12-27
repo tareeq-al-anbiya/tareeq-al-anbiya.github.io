@@ -2,7 +2,7 @@
 
 A free Islamic learning game about the prophets named in the Qur'an. No login, no adverts.
 
-Play: https://tareeq-al-anbiya.github.io/tareeq-al-anbiya/
+Play: https://tareeq-al-anbiya.github.io/
 
 Adam's story is open. The others are coming soon, insha'Allah.
 
