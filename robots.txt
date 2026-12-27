@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://tareeq-al-anbiya.github.io/sitemap.xml
