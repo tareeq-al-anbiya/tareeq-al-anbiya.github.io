@@ -95,7 +95,7 @@ function sheepRow(){return [330,390,520].map((x,i)=>g(x,462+(i%2)*8,.8,L('M-12 -
 function hillIn(){return `<g transform="translate(250 300) scale(.375 .24)">${hill(150,40,'#4a3a72',1)}</g>`}
 const scene=(id,cap)=>`<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${cap}">${SCENE[id]()}</svg>`;
 const HSTARS=()=>`<g opacity=".38">${stars(46,2,200)}</g>`;
-const HERO=()=>`<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky('#0d1240','#4a2f7a','#ff9a5a')+HSTARS()+moon(660,90,40)+hill(330,20,'#7a3a6a',1)+g(560,0,1,city(352,'#5a2a5c','#45204c','#ffd166',9,3))+hill(372,16,'#b5563f',3)+palm(90,420,1.1,'#2a1f3c','#20152e')+palm(130,430,.8,'#2a1f3c','#20152e')+`<g class="walk" style="--d:46px;--t:18s">${[0,1,2].map(i=>camel(330+i*130,424-i*4,.92,'#f0c080','#b87a3c',load)).join('')+man(250,428,.95,'#1f7f8c','#fff',1,L('M20 6V-70','#ffe0a8',3)+C(20,-72,20,'#ffd166',.3)+C(20,-72,6,'#fff3b0'))+man(700,414,.9,'#8c2a45','#ffe9b0',2)}</g>`+hill(432,8,'#8a3a3c',5)}</svg>`;
+const HERO=()=>`<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky('#0d1240','#4a2f7a','#ff9a5a')+HSTARS()+moon(660,90,40)+hill(330,20,'#7a3a6a',1)+g(560,0,1,city(352,'#5a2a5c','#45204c','#ffd166',9,3))+hill(372,16,'#b5563f',3)+palm(90,420,1.1,'#2a1f3c','#20152e')+palm(130,430,.8,'#2a1f3c','#20152e')+`<g class="walk" style="--d:46px;--t:18s">${[0,1,2].map(i=>camel(330+i*130,424-i*4,.92,'#f0c080','#b87a3c',load)).join('')}</g>`+hill(432,8,'#8a3a3c',5)}</svg>`;
 
 /* ===== Trials: each picture moves with two numbers, --p (progress) and --d (danger), both 0 to 1 ===== */
 const mv=(x,h)=>`<g class="mv" style="transform:${x}">${h}</g>`;
