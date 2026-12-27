@@ -66,7 +66,6 @@ h1:focus-visible,h2:focus-visible,p:focus-visible{outline:none;box-shadow:none}
 .rtop,.rfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px}.rtop h2{font-size:1.3rem}.rtop .b{min-height:44px;padding:.3em .9em}.rfoot{padding-bottom:max(12px,env(safe-area-inset-bottom));border-top:2px solid color-mix(in srgb,var(--ink) 18%,transparent)}.rfoot span{font-weight:700}.rfoot .b{min-width:96px}.rfoot .b:disabled{visibility:hidden}
 .rbody{overflow:auto;padding:4px 16px 20px}.rbody p{max-width:none}.rq{background:var(--card);border-radius:18px;padding:14px 16px 8px}.hc .rq{border:2px solid var(--ink)}.rh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}.rbody h3{font-size:1.12rem;color:var(--ac)}.rq .q{font-size:1.8rem;line-height:2.15;margin:.2em 0 .3em}.q.had{font-family:"Scheherazade New","Amiri","Traditional Arabic","Geeza Pro",serif;font-size:1.5rem;line-height:1.95}.rq .q.had{font-size:1.5rem;line-height:1.95}.mn{font-size:1.16rem;line-height:1.55}.rt{margin-top:12px;background:var(--card);border-radius:18px;padding:0 16px}.hc .rt{border:2px solid var(--ink)}.rt[open]{padding-bottom:6px}.rt p{font-size:1.1rem}.rt>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;cursor:pointer}.rt>summary::-webkit-details-marker{display:none}.rt>summary::after{content:"";flex:none;width:11px;height:11px;margin-right:6px;border:solid var(--ac);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}.rt[open]>summary::after{transform:translateY(3px) rotate(225deg)}.rt>summary b{font-family:"Reem Kufi",sans-serif;word-spacing:.14em;font-size:1.12rem;color:var(--ac)}.rt>summary small{display:block;font-size:.95rem}.rt .nt{margin:0 0 1em}.rt .nt p{margin:0 0 .25em}.rt .src{font-size:.95rem}.rt details summary{cursor:pointer;min-height:44px;padding:.5em 0;font-weight:700;font-size:.98rem}.nar{margin:0 0 .3em;font-size:1.1rem}.hon{font:400 1.35rem/1.5 "Scheherazade New","Amiri","Traditional Arabic","Geeza Pro",serif;letter-spacing:0;word-spacing:0;white-space:nowrap;unicode-bidi:isolate}
 .ear.b{border-width:2px}
-#ck{position:fixed;z-index:12;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:10px 12px max(10px,env(safe-area-inset-bottom));box-shadow:0 -6px 24px #0006}#ck>div{display:flex;gap:8px;align-items:center;max-width:660px;margin:auto}#ck .b{flex:none;width:52px;min-height:48px;padding:0;font-size:1.5rem;background:var(--bg);color:var(--ink);border-color:var(--bg)}#ck .b:disabled{opacity:.35}#ck select{flex:1;min-width:0;min-height:48px;font:inherit;font-weight:700;border:0;border-radius:12px;padding:0 .6em;background:var(--card);color:var(--ink)}#ck details{max-width:660px;margin:0 auto 6px}#ck summary{cursor:pointer;font-weight:700;min-height:36px;padding:.3em 0}#ck p{margin:0 0 .4em;max-width:none;max-height:30vh;overflow:auto}.chk #panel{padding-bottom:170px}
 .wh{margin-top:18px;padding-top:12px;border-top:2px dotted color-mix(in srgb,var(--ink) 45%,transparent)}
 .wl{margin:0}.wl>div{background:var(--card);border-radius:12px;padding:.7em 1em;margin:0 0 8px}.wl dt{font-weight:700;font-size:1.1rem}.wl dd{margin:0}
 .tabs{margin:0 0 14px}.rl{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}.rl button{width:100%;display:grid;gap:.1em;text-align:left;border:2px solid transparent;border-radius:12px;background:var(--card);padding:.65em .9em;min-height:56px}.rl button:hover{border-color:var(--ac)}.rl small{font-size:.96rem;opacity:.92}
@@ -107,7 +106,7 @@ h1:focus-visible,h2:focus-visible,p:focus-visible{outline:none;box-shadow:none}
 <section id="hero"><div>
 <h1 id="h-map" tabindex="-1" lang="ar" dir="rtl">طريق الأنبياء</h1>
 <p id="sub"><b>Tareeq al-Anbiya</b><br>Road of the Prophets</p>
-<p>Carry an empty book along the road. Fill its 25 pages with what is true, and be ready to stand by every one.</p>
+<p>Carry an empty book along the road. Learn each prophet's story, win a key, and unlock the trials.</p>
 <div id="hstat"></div>
 <p id="hwho"></p>
 <div class="row"><button class="b go" id="play">Begin</button><button class="b" id="look0">Look it up</button></div>
@@ -156,7 +155,7 @@ h1:focus-visible,h2:focus-visible,p:focus-visible{outline:none;box-shadow:none}
 .eg{border:2px dashed color-mix(in srgb,var(--ink) 60%,transparent);border-radius:12px;padding:.6em .9em}
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.names button{min-height:50px;border:2px solid var(--ink);border-radius:12px;background:var(--card);font-weight:700;padding:.2em}.names button:disabled{opacity:.35}
 .meter{display:flex;gap:4px;margin:0 0 12px}.meter i{flex:1;height:14px;border:2px solid var(--ink);border-radius:4px}.meter i.on{background:var(--ac)}.meter i.hard{border-style:dashed}
-.badge{width:min(170px,46vw);margin:0 0 10px}.badge svg{animation:pop .5s ease-out}.sealrow{display:flex;align-items:center;gap:10px}.sealrow svg{width:54px}
+.badge{width:min(300px,78vw);margin:0 0 10px}.ks{display:flex;gap:2px;justify-content:center;background:#fff;color:#1b1130;border-radius:12px;padding:3px 8px}.ks svg{width:34px;display:block}.rack{margin:1em 0;padding:.8em 1em;border:2px dashed currentColor;border-radius:16px;max-width:30rem}.rack .ks{justify-content:flex-start;background:none;color:inherit;padding:0;gap:6px}.rack .ks svg{width:min(52px,13vw)}.rack p{margin:.5em 0 0}.ks .new svg{animation:pop .5s ease-out .35s backwards}.kl{display:grid;gap:8px;margin:1em 0;padding:.8em 1em;border:2px dashed currentColor;border-radius:16px;max-width:34rem}.kl div{display:grid;grid-template-columns:50px 3.7em minmax(0,1fr);align-items:center;gap:8px}.kl svg{width:50px}.pw{display:flex;flex-wrap:wrap;gap:6px 18px;margin:.4em 0 .8em}.pw span{display:flex;align-items:center;gap:4px}.pw svg{width:32px}.badge>svg{animation:pop .5s ease-out}.sealrow{display:flex;align-items:center;gap:10px}.sealrow svg{width:54px}
 @media(min-width:940px){#stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}#left{position:sticky;top:64px;align-self:start}#scene svg{height:calc(100vh - 170px);max-height:none}}
 </style>
 <div id="left"><div id="scene"></div></div>
@@ -174,16 +173,16 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font-weight:700;padding:0;mar
 <div id="pg"></div>
 </main>
 
-<script src="words.js"></script>
-<script src="hadith.js"></script>
-<script src="content1.js"></script>
-<script src="content2.js"></script>
-<script src="content3.js"></script>
-<script src="walk.js"></script>
-<script src="ayat.js"></script>
-<script src="art.js"></script>
-<script src="audio.js"></script>
-<script src="pics.js"></script>
-<script src="game.js"></script>
+<script src="words.js?v=3"></script>
+<script src="hadith.js?v=3"></script>
+<script src="content1.js?v=3"></script>
+<script src="content2.js?v=3"></script>
+<script src="content3.js?v=3"></script>
+<script src="walk.js?v=3"></script>
+<script src="ayat.js?v=3"></script>
+<script src="art.js?v=3"></script>
+<script src="audio.js?v=3"></script>
+<script src="pics.js?v=3"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>
